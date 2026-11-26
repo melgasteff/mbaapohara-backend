@@ -5,8 +5,8 @@ une cada requisito con sus casos de uso (Anexo C) y sus pruebas, y el resultado 
 
 ## E.1. Alcance y método
 
-- **Qué se prueba.** Cada requisito funcional (RF) y no funcional (RNF) que el sistema implementa, más las reglas de
-  anonimato y seguridad del proyecto, el marco normativo (reportes y solicitudes de empresas) y la administración.
+- **Qué se prueba.** Cada requisito funcional (RF) y no funcional (RNF) de la Tabla 4, más el marco normativo
+  (reportes y solicitudes de empresas) y la administración.
 - **Cómo.** Un caso de prueba describe un escenario observable: precondición, pasos, resultado esperado. La mayoría
   está **automatizada**: la columna «Prueba» indica el archivo y la línea de la prueba que lo ejecuta. Lo que no tiene
   prueba automatizada se verificó **a mano contra el sistema en línea** (sección E.5).
@@ -22,8 +22,8 @@ une cada requisito con sus casos de uso (Anexo C) y sus pruebas, y el resultado 
   - `f my-reviews` → `src/app/**/my-reviews.spec.ts` del frontend.
 - **Resultado.** «Pasa» significa que la prueba automatizada pasó en la corrida del 26/11 (sección E.2) o que la
   verificación manual dio lo esperado ese día.
-- **Requisitos.** Se nombran con la descripción que tienen en `PLAN.md` (sección 1.1) y en los casos de uso.
-  `[PENDIENTE: alinear la redacción con la lista de requisitos del documento del PFG]`.
+- **Requisitos.** Son los de la Tabla 4 del documento del PFG (RF1 a RF7 y RNF1 a RNF4), con los casos de uso del
+  Anexo C que les asigna la Tabla 5.
 
 ## E.2. Entorno y resultado de la corrida
 
@@ -44,24 +44,28 @@ une cada requisito con sus casos de uso (Anexo C) y sus pruebas, y el resultado 
 
 ## E.3. Requisitos considerados
 
-| ID | Requisito | Casos de uso (Anexo C) |
+Los requisitos y su redacción son los de la Tabla 4 del documento. Se agregan dos grupos de apoyo que no son
+requisitos numerados: el marco normativo (MN) y la administración (ADM).
+
+| ID | Requisito (Tabla 4) | Casos de uso (Anexo C) |
 | --- | --- | --- |
-| RF1 y RF3 | Publicar una reseña anónima estructurada: relación laboral, calificación por criterios y texto | UC8 |
-| RF2 | Directorio de empresas y locales: buscar, ver el perfil y proponer una empresa, un local o un cargo | UC1, UC2, UC11, UA4 a UA7 |
-| RF4 | Moderación automática antes de publicar y revisión humana de los casos dudosos | UC15, UA1, UA10 |
-| RF5 | Búsqueda y filtros por cargo, ciudad, tipo de contrato, modalidad y situación | UC3 |
-| RF6 | Panel de indicadores por empresa, rubro y lugar | UC4 |
-| RF7 | Información sobre derechos laborales vinculada a cada criterio | UC5 (pendiente, 3.7) |
-| RNF1 | Registro e inicio de sesión con datos mínimos y consentimiento | UC6, UC7 |
-| RNF2 | Transparencia: estado y motivo en «Mis reseñas», editar y borrar; páginas de términos, privacidad y «cómo moderamos»; ver, exportar y eliminar la cuenta | UC9, UC10, UC13 |
-| RNF4 | Límite de intentos contra el abuso | UC7, UC14 |
-| MN | Marco normativo: reportar una reseña y pedir su revisión como empresa (rectificación, Constitución art. 28) | UC12, UC14, UA2, UA3, UA11 |
-| SEG | Reglas de anonimato y seguridad del proyecto: sin autor en lo público, sin datos personales en los registros, rutas protegidas por defecto, roles | Transversal |
+| RF1 | Publicar reseñas laborales anónimas sobre una empresa o local comercial | UC8 |
+| RF2 | Consultar las reseñas publicadas de cada empresa (directorio, perfil y propuestas con aprobación, según la Tabla 5) | UC1, UC2, UC11, UA4 a UA7 |
+| RF3 | Evaluar el cumplimiento de los derechos laborales por categorías | UC8 |
+| RF4 | Moderar automáticamente cada reseña antes de su publicación | UC15, UA1, UA10 |
+| RF5 | Buscar y filtrar reseñas por local, cargo, tipo de contrato, modalidad y situación laboral | UC3 |
+| RF6 | Visualizar indicadores agregados de las reseñas en un panel | UC4 |
+| RF7 | Consultar información sobre los derechos laborales vigentes | UC5 (pendiente, 3.7) |
+| RNF1 | Preservar el anonimato del autor de cada reseña | UC6 y transversal |
+| RNF2 | Informar de forma transparente el proceso de moderación | UC9, UC10, UC13 |
+| RNF3 | Modularidad y escalabilidad para incorporar nuevas funcionalidades | — (diseño) |
+| RNF4 | Seguridad y protección contra el abuso, compatibilidad con el celular y accesibilidad | UC7, UC14 y transversal |
+| MN | Marco normativo: reportar una reseña y pedir su revisión como empresa (Constitución, art. 28) | UC12, UC14, UA2, UA3, UA11 |
 | ADM | Administración de criterios y cuentas | UA8, UA9 |
 
 ## E.4. Casos de prueba
 
-### RF1 y RF3 — Publicar una reseña
+### RF1 — Publicar una reseña
 
 | ID | Escenario | Resultado esperado | Prueba | Resultado |
 | --- | --- | --- | --- | --- |
@@ -71,13 +75,22 @@ une cada requisito con sus casos de uso (Anexo C) y sus pruebas, y el resultado 
 | CP-RF1-04 | Enviar una reseña con criterios faltantes, calificación fuera de rango o textos cortos | 400 con un mensaje por cada problema | e2e reviews:107; u review:17, :29, :39 | Pasa |
 | CP-RF1-05 | Textos «Lo bueno» y «A mejorar» con menos de 50 o más de 1.000 caracteres (sin contar espacios de los extremos) | La base los rechaza (`CHECK`) | e2e reviews-schema:74 | Pasa |
 | CP-RF1-06 | Calificación fuera de 1 a 5; año con situación actual | La base rechaza; con situación actual se ignora el año | e2e reviews-schema:81; e2e reviews:125 | Pasa |
-| CP-RF1-07 | Responder un criterio con un valor distinto de Sí, En parte, No o No sé | Se rechaza (R2) | e2e reviews-schema:96 | Pasa |
-| CP-RF1-08 | Publicar con un cargo que no está en la lista | El cargo queda pendiente y la reseña lo muestra como «otro cargo» | e2e reviews:194; f review-form | Pasa |
-| CP-RF1-09 | Publicar en un local no aprobado o con contenido inválido | No se guarda nada | u review-use-cases:112 | Pasa |
-| CP-RF1-10 | En el asistente, enviar con datos faltantes; salir y volver | Dice qué falta sin deshabilitar el botón; retoma el borrador donde quedó | f publish-review | Pasa |
-| CP-RF1-11 | Guardar una reseña con su versión y sus respuestas | Se guardan juntas y la versión publicada pertenece a la misma reseña | e2e reviews-schema:55, :89 | Pasa |
+| CP-RF1-07 | Publicar con un cargo que no está en la lista | El cargo queda pendiente y la reseña lo muestra como «otro cargo» | e2e reviews:194; f review-form | Pasa |
+| CP-RF1-08 | Publicar en un local no aprobado o con contenido inválido | No se guarda nada | u review-use-cases:112 | Pasa |
+| CP-RF1-09 | En el asistente, enviar con datos faltantes; salir y volver | Dice qué falta sin deshabilitar el botón; retoma el borrador donde quedó | f publish-review | Pasa |
+| CP-RF1-10 | Guardar una reseña con su versión y sus respuestas | Se guardan juntas y la versión publicada pertenece a la misma reseña | e2e reviews-schema:55, :89 | Pasa |
 
-### RF2 — Directorio de empresas y locales
+### RF3 — Evaluar el cumplimiento por categorías
+
+| ID | Escenario | Resultado esperado | Prueba | Resultado |
+| --- | --- | --- | --- | --- |
+| CP-RF3-01 | Pedir los criterios para escribir una reseña | Se listan por categoría, solo los activos y en el orden de la administración | e2e criteria:50, :67 | Pasa |
+| CP-RF3-02 | Enviar una reseña sin responder todos los criterios activos, o con uno que no existe | Se rechaza: hay que responder todos los activos y solo esos (R7) | u review:29; e2e reviews:107 | Pasa |
+| CP-RF3-03 | Responder un criterio con un valor distinto de Sí, En parte, No o No sé | Se rechaza (R2) | e2e reviews-schema:96 | Pasa |
+| CP-RF3-04 | Ver una reseña publicada | Lleva la respuesta a cada criterio, que se despliega en el perfil | e2e reviews:75; f review-view | Pasa |
+| CP-RF3-05 | Responder los criterios en el asistente | Una pregunta por vez; al elegir pasa a la siguiente y cierra la categoría completa | f publish-review; f criteria-progress | Pasa |
+
+### RF2 — Consultar las reseñas de cada empresa: directorio y perfil
 
 | ID | Escenario | Resultado esperado | Prueba | Resultado |
 | --- | --- | --- | --- | --- |
@@ -139,16 +152,18 @@ une cada requisito con sus casos de uso (Anexo C) y sus pruebas, y el resultado 
 | --- | --- | --- | --- | --- |
 | CP-RF7-01 | Consultar el derecho laboral vinculado a un criterio | Muestra el contenido y el artículo de ley del criterio | — | `[PENDIENTE: 3.7, espera R10]` |
 
-### RNF1 — Registro e ingreso con datos mínimos
+### RNF1 — Anonimato del autor y datos mínimos
 
 | ID | Escenario | Resultado esperado | Prueba | Resultado |
 | --- | --- | --- | --- | --- |
-| CP-RNF1-01 | Crear una cuenta con correo, contraseña y la aceptación de los términos | Se crea con datos mínimos y la respuesta no lleva la contraseña | e2e auth:16 | Pasa |
-| CP-RNF1-02 | Registrarse con el correo con espacios y mayúsculas | El correo se normaliza | e2e auth:24 | Pasa |
-| CP-RNF1-03 | Registrarse sin aceptar los términos; con una contraseña débil; con campos extra | 400 en cada caso | e2e auth:30, :33, :36; f auth | Pasa |
-| CP-RNF1-04 | Registrar dos veces el mismo correo | El segundo se rechaza | e2e auth:39 | Pasa |
-| CP-RNF1-05 | Ingresar con los datos correctos; con la contraseña incorrecta o un correo que no existe | Devuelve un token Bearer; si no, 401 en los dos casos | e2e auth:46, :53 | Pasa |
-| CP-RNF1-06 | Pedir una página protegida sin sesión | Lleva a ingresar y después vuelve a la página pedida | f guards; f auth | Pasa |
+| CP-RNF1-01 | Crear una cuenta con correo, contraseña y la aceptación de los términos | Se crea solo con esos datos y la respuesta no lleva la contraseña | e2e auth:16 | Pasa |
+| CP-RNF1-02 | Registrarse sin aceptar los términos, con una contraseña débil o con campos que no existen | 400 en cada caso | e2e auth:30, :33, :36; f auth | Pasa |
+| CP-RNF1-03 | Registrar dos veces el mismo correo, con espacios o mayúsculas distintas | El correo se normaliza y el segundo registro se rechaza | e2e auth:24, :39 | Pasa |
+| CP-RNF1-04 | Revisar todas las respuestas públicas del directorio, el perfil y las reseñas | Ninguna lleva datos de la cuenta ni fechas exactas; solo el mes de publicación | e2e directory:250; e2e reviews:75; V-06 | Pasa |
+| CP-RNF1-05 | Abrir la cola de revisión y los reportes como administrador | No muestran quién escribió la reseña ni quién la reportó | e2e moderation-queue:64; e2e reports-requests:75 | Pasa |
+| CP-RNF1-06 | Publicar con un cargo escrito a mano que no se aprobó | Se muestra como «otro cargo», porque podría identificar a la persona | e2e reviews:194 | Pasa |
+| CP-RNF1-07 | Registrar una decisión de moderación | Guarda la huella SHA-256 del texto, nunca el texto; al proveedor se envían solo los dos textos | e2e moderation:71; u evaluate-text:68 | Pasa |
+| CP-RNF1-08 | Pedir el panel de indicadores | No lleva datos de la persona y no da conteos por debajo de 3 reseñas | e2e insights:91, :132 | Pasa |
 
 ### RNF2 — Transparencia y derechos del titular
 
@@ -163,15 +178,30 @@ une cada requisito con sus casos de uso (Anexo C) y sus pruebas, y el resultado 
 | CP-RNF2-07 | Eliminar la cuenta con la contraseña | Se elimina con sus reseñas (D9); el token deja de servir; la decisión de moderación queda anónima | e2e auth:82; e2e reviews-schema:101; f my-account | Pasa |
 | CP-RNF2-08 | Abrir las páginas de términos, privacidad, «cómo moderamos» y responsabilidad | Muestran el contenido completo; «cómo moderamos» no dice que el modelo nunca decide | f info-pages | Pasa |
 
-### RNF4 — Límite de intentos
+### RNF3 — Modularidad y escalabilidad
 
 | ID | Escenario | Resultado esperado | Prueba | Resultado |
 | --- | --- | --- | --- | --- |
-| CP-RNF4-01 | Seis intentos de ingreso en un minuto desde la misma IP | El sexto responde 429 | e2e throttle:14; e2e throttle-proxy:29 | Pasa |
-| CP-RNF4-02 | Cuatro envíos del formulario de empresas en una hora | El cuarto responde 429 | e2e throttle:23 | Pasa |
-| CP-RNF4-03 | Personas con distinta IP detrás del proxy | No comparten el límite | e2e throttle-proxy:23 | Pasa |
-| CP-RNF4-04 | Inventar direcciones en `X-Forwarded-For` | No evita el límite | e2e throttle-proxy:36 | Pasa |
-| CP-RNF4-05 | El registro crea la cuenta pero el ingreso da 429 | Lo dice y lleva a ingresar | f auth | Pasa |
+| CP-RNF3-01 | Reemplazar el clasificador de moderación por otro que cumpla el mismo puerto, sin tocar el módulo de reseñas | Publicar, rechazar y mandar a revisión siguen funcionando | e2e moderation y reviews (reemplazan `TextClassifier` con `overrideProvider`) | Pasa |
+| CP-RNF3-02 | Probar los casos de uso de reseñas y moderación sin base de datos ni API externa | Los casos de uso corren con puertos simulados | u review-use-cases; u evaluate-text; u moderation-queue | Pasa |
+| CP-RNF3-03 | Agregar un módulo nuevo sin cambiar los existentes | `insights` (3.6) se agregó leyendo la vista `resenas_publicas`, sin cambiar `reviews` | e2e insights (suite completa) | Pasa |
+
+### RNF4 — Seguridad, protección contra el abuso, celular y accesibilidad
+
+| ID | Escenario | Resultado esperado | Prueba | Resultado |
+| --- | --- | --- | --- | --- |
+| CP-RNF4-01 | Ingresar con los datos correctos; con la contraseña incorrecta o un correo que no existe | Devuelve un token Bearer; si no, 401 en los dos casos | e2e auth:46, :53 | Pasa |
+| CP-RNF4-02 | Rutas protegidas sin token o con uno inválido | 401 | e2e auth:61; V-04 | Pasa |
+| CP-RNF4-03 | Rutas de administración con una cuenta común | 403 | e2e auth:66; e2e companies:79; e2e moderation:39 | Pasa |
+| CP-RNF4-04 | Una cuenta bloqueada | No puede ingresar y su token deja de valer en el momento | e2e auth:92 | Pasa |
+| CP-RNF4-05 | Pedir una página protegida sin sesión en el frontend | Lleva a ingresar y después vuelve a la página pedida, solo a rutas internas | f guards; f auth | Pasa |
+| CP-RNF4-06 | Seis intentos de ingreso en un minuto desde la misma IP | El sexto responde 429 | e2e throttle:14; e2e throttle-proxy:29 | Pasa |
+| CP-RNF4-07 | Cuatro envíos del formulario de empresas en una hora | El cuarto responde 429 | e2e throttle:23 | Pasa |
+| CP-RNF4-08 | Personas con distinta IP detrás del proxy; inventar direcciones en `X-Forwarded-For` | No comparten el límite; inventar direcciones no lo evita | e2e throttle-proxy:23, :36 | Pasa |
+| CP-RNF4-09 | El registro crea la cuenta pero el ingreso da 429 | Lo dice y lleva a ingresar | f auth | Pasa |
+| CP-RNF4-10 | HTTPS, cabeceras de seguridad y CORS en línea | Ver la sección E.5 | V-01 a V-03 | Pasa |
+| CP-RNF4-11 | Usar todas las pantallas en un celular de 390 px de ancho | Ninguna se desborda a lo ancho: el ancho del documento es 390 px en las 20 pantallas medidas | V-08; capturas del Anexo F | Pasa |
+| CP-RNF4-12 | Usar los formularios con el teclado | Con errores, el foco va al primero; al cancelar una confirmación, vuelve al botón que la abrió | f auth; f my-reviews; f my-account; f criteria-admin | Pasa |
 
 ### MN — Reportes y solicitudes de empresas
 
@@ -183,17 +213,6 @@ une cada requisito con sus casos de uso (Anexo C) y sus pruebas, y el resultado 
 | CP-MN-04 | El administrador retira la reseña | Se oculta; la persona ve el motivo y puede editarla; queda en el registro | e2e reports-requests:99; u reports:70 | Pasa |
 | CP-MN-05 | Una persona de una empresa envía el formulario público | Se valida la reseña o la empresa indicada | e2e reports-requests:135 | Pasa |
 | CP-MN-06 | El administrador responde la solicitud | Ve la reseña afectada, responde y se borran el nombre y el correo | e2e reports-requests:144; f reports-admin | Pasa |
-
-### SEG — Anonimato y seguridad
-
-| ID | Escenario | Resultado esperado | Prueba | Resultado |
-| --- | --- | --- | --- | --- |
-| CP-SEG-01 | Revisar todas las respuestas públicas del directorio, el perfil y las reseñas | Ninguna lleva datos de la cuenta ni fechas exactas; solo el mes de publicación | e2e directory:250; e2e reviews:75 | Pasa |
-| CP-SEG-02 | Rutas protegidas sin token o con uno inválido | 401 | e2e auth:61 | Pasa |
-| CP-SEG-03 | Rutas de administración con una cuenta común | 403 | e2e auth:66; e2e companies:79; e2e moderation:39 | Pasa |
-| CP-SEG-04 | Una cuenta bloqueada | No puede ingresar y su token deja de valer en el momento | e2e auth:92 | Pasa |
-| CP-SEG-05 | El registro de moderación | Guarda la huella del texto, nunca el texto | e2e moderation:71 | Pasa |
-| CP-SEG-06 | Cabeceras de seguridad, HTTPS y CORS en línea | Ver la sección E.5 | V-01 a V-04 | Pasa |
 
 ### ADM — Administración
 
@@ -210,7 +229,8 @@ une cada requisito con sus casos de uso (Anexo C) y sus pruebas, y el resultado 
 
 ## E.5. Verificaciones manuales en el sistema en línea
 
-Se hicieron el 26/11/2026 contra `https://mbaapohara-api.onrender.com`, solo con consultas de lectura.
+V-01 a V-07 se hicieron el 26/11/2026 contra `https://mbaapohara-api.onrender.com`, solo con consultas de lectura.
+V-08 se hizo el mismo día con el frontend local y los datos ficticios del manual (Anexo F).
 
 | ID | Verificación | Resultado obtenido | Resultado |
 | --- | --- | --- | --- |
@@ -221,27 +241,30 @@ Se hicieron el 26/11/2026 contra `https://mbaapohara-api.onrender.com`, solo con
 | V-05 | `GET /criteria` | 3 categorías con 23 criterios | Pasa |
 | V-06 | `GET /reviews` | La reseña no lleva autor; de la fecha solo da el mes (`mesPublicacion`) | Pasa |
 | V-07 | Swagger en `/docs` y el frontend en Vercel | Los dos responden 200 | Pasa |
+| V-08 | Ancho de las 20 pantallas del frontend (públicas, del trabajador y de administración) en un celular de 390 px, con datos ficticios en local | El ancho del documento es 390 px en todas: no hay desplazamiento horizontal | Pasa |
 
 ## E.6. Matriz de trazabilidad
 
 | Requisito | Casos de uso | Casos de prueba | Pruebas automatizadas | Cobertura |
 | --- | --- | --- | --- | --- |
-| RF1 y RF3 | UC8 | CP-RF1-01 a 11 | e2e `reviews`, `reviews-schema`; u `review`, `review-use-cases`; f `publish-review`, `review-form` | Completa |
-| RF2 | UC1, UC2, UC11, UA4 a UA7 | CP-RF2-01 a 11 | e2e `companies`, `directory`, `catalogs`; f `directory-filters`, `company-summary` | Completa |
-| RF4 | UC15, UA1, UA10 | CP-RF4-01 a 13 | e2e `moderation`, `moderation-queue`, `reviews`; u `decision-policy`, `evaluate-text`, `keyword-local-rules`, `moderation-queue`; f `moderation-queue`, `reject-form` | Completa. La calidad del clasificador se mide aparte (OE5, tareas 2.4 y 4.2) |
+| RF1 | UC8 | CP-RF1-01 a 10 | e2e `reviews`, `reviews-schema`; u `review`, `review-use-cases`; f `publish-review`, `review-form` | Completa |
+| RF2 | UC1, UC2, UC11, UA4 a UA7 | CP-RF2-01 a 11 | e2e `companies`, `directory`, `catalogs`; f `directory-filters`, `company-summary` | Completa en la API. En la interfaz, la persona solo propone cargos: empresas y locales, por la API |
+| RF3 | UC8 | CP-RF3-01 a 05 | e2e `criteria`, `reviews`, `reviews-schema`; u `review`; f `publish-review`, `criteria-progress`, `review-view` | Completa |
+| RF4 | UC15, UA1, UA10 | CP-RF4-01 a 13 | e2e `moderation`, `moderation-queue`, `reviews`; u `decision-policy`, `evaluate-text`, `keyword-local-rules`, `moderation-queue`; f `moderation-queue`, `reject-form` | Completa. La calidad del clasificador se mide aparte (OE3, tareas 2.4 y 4.2) |
 | RF5 | UC3 | CP-RF5-01 a 05 | e2e `reviews`, `directory`; f `review-filters` | Completa |
 | RF6 | UC4 | CP-RF6-01 a 07 | e2e `insights`; f `panel` | Completa |
 | RF7 | UC5 | CP-RF7-01 | — | `[PENDIENTE: 3.7]` |
-| RNF1 | UC6, UC7 | CP-RNF1-01 a 06 | e2e `auth`; f `auth`, `guards` | Completa |
+| RNF1 | UC6 y transversal | CP-RNF1-01 a 08 | e2e `auth`, `directory`, `reviews`, `moderation`, `moderation-queue`, `reports-requests`, `insights`; u `evaluate-text`; V-06 | Completa |
 | RNF2 | UC9, UC10, UC13 | CP-RNF2-01 a 08 | e2e `reviews`, `auth`, `reviews-schema`, `reports-requests`; f `my-reviews`, `my-account`, `info-pages` | Completa |
-| RNF4 | UC7, UC14 | CP-RNF4-01 a 05 | e2e `throttle`, `throttle-proxy`; f `auth` | Completa en el entorno de prueba. En línea falta confirmarlo desde una red distinta |
+| RNF3 | — | CP-RNF3-01 a 03 | e2e `moderation`, `reviews`, `insights`; u `review-use-cases`, `evaluate-text`, `moderation-queue` | Evidencia indirecta: el reemplazo del clasificador y los puertos simulados. La escalabilidad de carga no se midió |
+| RNF4 | UC7, UC14 y transversal | CP-RNF4-01 a 12 | e2e `auth`, `companies`, `moderation`, `throttle`, `throttle-proxy`; f `auth`, `guards`, `my-reviews`, `my-account`, `criteria-admin`; V-01 a V-04 y V-08 | Completa, salvo el límite en línea desde otra red y la accesibilidad con lector de pantalla |
 | MN | UC12, UC14, UA2, UA3, UA11 | CP-MN-01 a 06 | e2e `reports-requests`; u `reports`; f `reports-admin` | Completa |
-| SEG | Transversal | CP-SEG-01 a 06 | e2e `auth`, `directory`, `moderation`, `companies`; V-01 a V-06 | Completa; cabeceras y CORS, solo a mano |
-| ADM | UA8, UA9 | CP-ADM-01 a 08 | e2e `companies`, `catalogs`, `criteria`; f `companies-admin`, `criteria-admin` | Parcial: el bloqueo de cuentas se prueba (CP-SEG-04); el cambio de rol (UA9), no |
+| ADM | UA8, UA9 | CP-ADM-01 a 08 | e2e `companies`, `catalogs`, `criteria`; f `companies-admin`, `criteria-admin` | Parcial: el bloqueo de cuentas se prueba (CP-RNF4-04); el cambio de rol (UA9), no |
 
-**Casos de uso sin caso de prueba propio:** UA10 (probar la moderación de un texto y ver el gasto) se cubre con las
-pruebas de `moderation.e2e-spec.ts`, que usan ese mismo endpoint. Todos los demás casos de uso del Anexo C tienen al
-menos un caso de prueba, salvo UC5 (pendiente).
+**Resumen.** Seis de los siete requisitos funcionales (RF1 a RF6) tienen todos sus casos aprobados; RF7 está pendiente.
+Los cuatro no funcionales tienen casos aprobados, con las salvedades de la tabla. Todos los casos de uso del Anexo C
+tienen al menos un caso de prueba, salvo UC5 (pendiente). UA10 (probar la moderación de un texto) se cubre con
+`moderation.e2e-spec.ts`, que usa ese endpoint.
 
 ## E.7. Limitaciones
 
@@ -252,6 +275,9 @@ menos un caso de prueba, salvo UC5 (pendiente).
 - **Moderación:** las pruebas funcionales usan un clasificador simulado para que el resultado no dependa del modelo
   ni tenga costo. La calidad del modelo real se mide con el conjunto de evaluación (OE5).
 - **Cabeceras de seguridad y CORS** no tienen prueba automatizada: se verificaron a mano en línea (V-02 y V-03).
+- **Accesibilidad:** se prueba el manejo del foco con el teclado, pero no hubo una revisión con lector de pantalla.
+- **Proponer empresas y locales** existe en la API y está probado (CP-RF2-08 a 10), pero la interfaz solo permite
+  proponer cargos.
 - **Límite de intentos en línea:** el comportamiento detrás del proxy está probado (`throttle-proxy`), pero falta
   confirmarlo en Render desde una red distinta (`despliegue.md`, paso 5).
 - **Cambio de rol de una cuenta (UA9):** solo por API y sin prueba automatizada.
