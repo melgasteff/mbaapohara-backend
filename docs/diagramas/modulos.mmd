@@ -13,6 +13,7 @@ flowchart TB
         companies[companies]
         criteria[criteria]
         requests[company-requests]
+        insights[insights<br/>panel, solo lectura]
         shared[shared<br/>configuración, TypeORM, paginación, errores]
     end
     claude[API de Claude<br/>«servicio externo»]
@@ -26,6 +27,7 @@ flowchart TB
     reviews -- ModerationPort --> moderation
     companies --> catalogs
     requests --> companies
+    insights -. "grupos de rubro y mínimo de 3 reseñas" .-> companies
     requests -- RetireReviewUseCase --> reviews
     moderation -- "solo el texto de la reseña" --> claude
     shared --> db
