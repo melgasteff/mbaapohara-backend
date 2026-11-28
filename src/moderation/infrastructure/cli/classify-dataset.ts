@@ -3,6 +3,7 @@
 //   npm run moderation:classify                  reglas + modelo (pide confirmar el gasto antes de empezar)
 //   npm run moderation:classify -- --solo-reglas sin el modelo: no necesita clave ni gasta
 //   npm run moderation:classify -- --si          no pregunta (por ejemplo, fuera de una terminal)
+//   npm run moderation:classify -- --carpeta docs/moderacion/validacion   otro conjunto (tarea 4.2)
 // No escribe en la base: estos textos no son reseñas, así que no van al registro de moderación ni consumen el tope
 // mensual. El gasto queda en el archivo de predicciones. Si se corta, al volver a correrlo sigue donde quedó.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
@@ -15,11 +16,13 @@ import { csvRecords, Prediction, toCsv } from '../../application/evaluation/metr
 import { AnthropicClassifier } from '../anthropic/anthropic-classifier';
 import { PROMPT_VERSION } from '../anthropic/classifier-prompt';
 import { KeywordLocalRules } from '../rules/keyword-local-rules';
+import { datasetDir } from './dataset-dir';
 
 loadEnv({ path: '.env' });
 
-const DATASET = join(process.cwd(), 'docs/moderacion/conjunto-evaluacion.csv');
-const RESULTS = join(process.cwd(), 'docs/moderacion/resultados');
+const { dir: DIR } = datasetDir(process.argv);
+const DATASET = join(DIR, 'conjunto-evaluacion.csv');
+const RESULTS = join(DIR, 'resultados');
 const HEADER = ['id', 'reglas', ...CATEGORIES, 'fallo', 'resultado', 'categoria', 'costo_usd', 'modelo', 'version_prompt'];
 
 /** Fila guardada de una predicción, con lo necesario para recalcular las métricas sin volver a llamar al modelo. */

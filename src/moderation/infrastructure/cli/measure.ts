@@ -4,17 +4,19 @@
 //   npm run moderation:metrics -- --referencia intencion        PROVISIONAL: contra la intención de autoría
 //   npm run moderation:metrics -- --umbrales iniciales          con los umbrales fijados antes de medir (resultado principal)
 //   npm run moderation:metrics -- --predicciones docs/moderacion/resultados/predicciones-reglas.csv
+//   npm run moderation:metrics -- --carpeta docs/moderacion/validacion   otro conjunto (tarea 4.2)
 // Si están etiquetas-anotador-1.csv y etiquetas-anotador-2.csv, informa además el acuerdo (kappa de Cohen).
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
-import { basename, join } from 'path';
+import { basename, join, relative } from 'path';
 import { CATEGORIES, RuleSignal } from '../../domain/model/moderation';
 import { POLICY_THRESHOLDS, Thresholds } from '../../domain/model/decision-policy';
 import {
     agreement, csvRecords, Indicator, INITIAL_THRESHOLDS, Measurement, measure, Prediction, Reference,
     referenceFromIntention, referenceFromLabels, sweep, sweepAcu,
 } from '../../application/evaluation/metrics';
+import { datasetDir } from './dataset-dir';
 
-const DIR = join(process.cwd(), 'docs/moderacion');
+const { dir: DIR, isDefault: IS_DEFAULT_DATASET } = datasetDir(process.argv);
 const RESULTS = join(DIR, 'resultados');
 const REVIEW_GRID = [0.3, 0.4, 0.5, 0.6, 0.7];
 const REJECT_GRID = [0.7, 0.8, 0.85, 0.9, 0.95];
@@ -93,7 +95,7 @@ function main() {
 
     const finalPath = join(DIR, 'etiquetas-final.csv');
     if (kind === 'final' && !existsSync(finalPath)) {
-        throw new Error('Falta docs/moderacion/etiquetas-final.csv (las etiquetas acordadas). Para una medición provisional: --referencia intencion');
+        throw new Error(`Falta ${finalPath} (las etiquetas acordadas). Para una medición provisional: --referencia intencion`);
     }
     const reference: Reference = kind === 'final' ? referenceFromLabels(read(finalPath)) : referenceFromIntention(read(join(DIR, 'intencion-autora.csv')));
 
@@ -121,12 +123,13 @@ function main() {
             ? '> **PROVISIONAL: no es la medición del OE5.** La referencia es la intención con la que se escribió cada texto (`intencion-autora.csv`), no el etiquetado de dos personas. Sirve para probar el procedimiento y tener una primera idea; la guía de etiquetado explica por qué la intención no es la verdad.'
             : '> Referencia: `etiquetas-final.csv`, las etiquetas acordadas por dos personas (procedimiento de `docs/moderacion/README.md`).',
         '',
+        `- Conjunto: \`${relative(process.cwd(), DIR)}\`${IS_DEFAULT_DATASET ? ' (tarea 2.2)' : ''}`,
         `- Textos: ${predictions.length} (${[...reference.values()].filter(s => s.size === 0).length} sin ninguna categoría en la referencia)`,
         `- Predicciones: \`${basename(predictionsPath)}\` — ${withModel ? `reglas y modelo \`${model}\`, instrucción \`${prompt}\`` : '**solo reglas** (sin el modelo)'}`,
         initial
             ? `- Umbrales fijados antes de medir: revisión desde ${num(thresholds.review)} (también ACU), rechazo desde ${num(thresholds.reject)}`
             : `- Umbrales de la política: revisión desde ${num(thresholds.review)}, rechazo desde ${num(thresholds.reject)}, ACU desde ${num(thresholds.acu)} (siempre a revisión)`,
-        ...(initial ? [] : ['- **El umbral de ACU se eligió con este mismo conjunto** (23/11): los valores de ACU son optimistas hasta confirmarlos con textos nuevos (tarea 4.2). El resultado principal es el informe con los umbrales iniciales.']),
+        ...(initial || !IS_DEFAULT_DATASET ? [] : ['- **El umbral de ACU se eligió con este mismo conjunto** (23/11): los valores de ACU son optimistas hasta confirmarlos con textos nuevos (tarea 4.2). El resultado principal es el informe con los umbrales iniciales.']),
         ...(withModel ? [`- Gasto del modelo: USD ${spent.toFixed(4)}${failures ? `; ${failures} textos sin respuesta válida (van a revisión)` : ''}`] : []),
         '- Una categoría cuenta como detectada si la marca una regla o si el modelo le da una confianza igual o mayor a su umbral de revisión. Los textos con datos de contacto no se envían al modelo, igual que en la API.',
         '',
