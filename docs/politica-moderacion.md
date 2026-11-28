@@ -75,7 +75,8 @@ reintento**.
 Los umbrales **0,5 y 0,85** se fijaron antes de medir y la medición de la 2.4 los mantiene. El de **ACU** bajó de 0,5 a
 **0,15** el 23/11: con 0,5 el modelo detectaba 12 de 32 acusaciones, casi siempre por no tomar un cargo («el chef», «el
 administrador») como persona identificable. ACU nunca rechaza, así que bajarlo solo suma revisión humana (de 14,3 % a
-18,0 %). Como se eligió con el mismo conjunto de evaluación, se confirma con textos nuevos en la 4.2.
+18,0 %). Como se eligió con el mismo conjunto de evaluación, se confirmó con 120 textos nuevos en la 4.2 (28/11): ACU 0,80, justo
+el mínimo (con 0,5 habría dado 0,67), y 25,8 % a revisión (`moderacion/validacion/README.md`).
 
 La lista de insultos **no rechaza sola**: muchas palabras del jopara cambian de sentido según el contexto. Por eso
 deriva a revisión, salvo que el modelo también marque INS con 0,85 o más.
@@ -166,5 +167,7 @@ exactitud, precisión, exhaustividad y F1 por categoría, con la matriz de confu
 
 - **Pregunta 19 de la encuesta:** cuando haya datos, confirmar qué temen más quienes publicarían (sobre todo la
   19.2, datos personales y de terceros) y ajustar categorías o mensajes.
-- **Tarea 4.2:** confirmar el umbral de ACU (0,15) con textos que no se usaron para elegirlo.
+- **Después de la 4.2:** las acusaciones y reproches que señalan a una persona solo por el cargo («el capataz», «el
+  dueño») son el punto débil (TER 0,68 en la 4.2). Mejorarlo pide una nueva versión de la instrucción del modelo y otra
+  medición con textos nuevos.
 - Confirmar con el tutor los valores mínimos de la sección 11 y la propuesta de la sección 7.
