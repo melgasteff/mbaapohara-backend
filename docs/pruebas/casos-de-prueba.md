@@ -39,8 +39,8 @@ une cada requisito con sus casos de uso (Anexo C) y sus pruebas, y el resultado 
 | --- | --- | --- | --- | --- |
 | Backend, unitarias | `npm test` | 10 | 88 | 88 pasan, 0 fallan |
 | Backend, e2e | `npm run test:e2e` | 13 | 115 | 115 pasan, 0 fallan |
-| Frontend | `npx ng test --watch=false` | 47 | 241 | 241 pasan, 0 fallan (corrida del 27/11, con la 3.7) |
-| **Total** | | **70** | **444** | **444 pasan** |
+| Frontend | `npx ng test --watch=false` | 48 | 248 | 248 pasan, 0 fallan (corrida del 28/11, con la pantalla de propuestas) |
+| **Total** | | **71** | **451** | **451 pasan** |
 
 ## E.3. Requisitos considerados
 
@@ -105,6 +105,7 @@ requisitos numerados: el marco normativo (MN) y la administración (ADM).
 | CP-RF2-09 | Proponer una empresa con un nombre que ya existe con otras mayúsculas o tildes | Se rechaza por repetida | e2e companies:59 | Pasa |
 | CP-RF2-10 | Proponer un local en una empresa aprobada; un local repetido en la misma empresa | El local queda pendiente; el repetido se rechaza | e2e companies:121, :136 | Pasa |
 | CP-RF2-11 | Catálogos: departamentos, distritos, rubros, contratos y modalidades | 18 departamentos y 263 distritos del INE; ciudades filtrables por departamento; 404 y 400 con ids inválidos | e2e catalogs:27, :32, :40, :48 | Pasa |
+| CP-RF2-12 | En el paso 1 del asistente, proponer una empresa que no está, o un local de una empresa elegida | El enlace lleva al formulario (con el nombre buscado o la empresa elegida); se envía a la API y avisa que queda pendiente; si la API la rechaza por repetida, muestra el motivo | f propose-place; f publish-review; f companies-api | Pasa |
 
 ### RF4 — Moderación
 
@@ -250,7 +251,7 @@ V-08 se hizo el mismo día con el frontend local y los datos ficticios del manua
 | Requisito | Casos de uso | Casos de prueba | Pruebas automatizadas | Cobertura |
 | --- | --- | --- | --- | --- |
 | RF1 | UC8 | CP-RF1-01 a 10 | e2e `reviews`, `reviews-schema`; u `review`, `review-use-cases`; f `publish-review`, `review-form` | Completa |
-| RF2 | UC1, UC2, UC11, UA4 a UA7 | CP-RF2-01 a 11 | e2e `companies`, `directory`, `catalogs`; f `directory-filters`, `company-summary` | Completa en la API. En la interfaz, la persona solo propone cargos: empresas y locales, por la API |
+| RF2 | UC1, UC2, UC11, UA4 a UA7 | CP-RF2-01 a 12 | e2e `companies`, `directory`, `catalogs`; f `directory-filters`, `company-summary`, `propose-place` | Completa |
 | RF3 | UC8 | CP-RF3-01 a 05 | e2e `criteria`, `reviews`, `reviews-schema`; u `review`; f `publish-review`, `criteria-progress`, `review-view` | Completa |
 | RF4 | UC15, UA1, UA10 | CP-RF4-01 a 13 | e2e `moderation`, `moderation-queue`, `reviews`; u `decision-policy`, `evaluate-text`, `keyword-local-rules`, `moderation-queue`; f `moderation-queue`, `reject-form` | Completa. La calidad del clasificador se mide aparte (OE3, tareas 2.4 y 4.2) |
 | RF5 | UC3 | CP-RF5-01 a 05 | e2e `reviews`, `directory`; f `review-filters` | Completa |
@@ -279,8 +280,6 @@ tienen al menos un caso de prueba. UA10 (probar la moderación de un texto) se c
   ni tenga costo. La calidad del modelo real se mide con el conjunto de evaluación (OE5).
 - **Cabeceras de seguridad y CORS** no tienen prueba automatizada: se verificaron a mano en línea (V-02 y V-03).
 - **Accesibilidad:** se prueba el manejo del foco con el teclado, pero no hubo una revisión con lector de pantalla.
-- **Proponer empresas y locales** existe en la API y está probado (CP-RF2-08 a 10), pero la interfaz solo permite
-  proponer cargos.
 - **Límite de intentos en línea:** el comportamiento detrás del proxy está probado (`throttle-proxy`), pero falta
   confirmarlo en Render desde una red distinta (`despliegue.md`, paso 5).
 - **Cambio de rol de una cuenta (UA9):** solo por API y sin prueba automatizada.
