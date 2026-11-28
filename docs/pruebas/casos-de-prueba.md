@@ -39,8 +39,8 @@ une cada requisito con sus casos de uso (Anexo C) y sus pruebas, y el resultado 
 | --- | --- | --- | --- | --- |
 | Backend, unitarias | `npm test` | 10 | 88 | 88 pasan, 0 fallan |
 | Backend, e2e | `npm run test:e2e` | 13 | 115 | 115 pasan, 0 fallan |
-| Frontend | `npx ng test --watch=false` | 46 | 236 | 236 pasan, 0 fallan |
-| **Total** | | **69** | **439** | **439 pasan** |
+| Frontend | `npx ng test --watch=false` | 47 | 241 | 241 pasan, 0 fallan (corrida del 27/11, con la 3.7) |
+| **Total** | | **70** | **444** | **444 pasan** |
 
 ## E.3. Requisitos considerados
 
@@ -55,7 +55,7 @@ requisitos numerados: el marco normativo (MN) y la administración (ADM).
 | RF4 | Moderar automáticamente cada reseña antes de su publicación | UC15, UA1, UA10 |
 | RF5 | Buscar y filtrar reseñas por local, cargo, tipo de contrato, modalidad y situación laboral | UC3 |
 | RF6 | Visualizar indicadores agregados de las reseñas en un panel | UC4 |
-| RF7 | Consultar información sobre los derechos laborales vigentes | UC5 (pendiente, 3.7) |
+| RF7 | Consultar información sobre los derechos laborales vigentes | UC5 |
 | RNF1 | Preservar el anonimato del autor de cada reseña | UC6 y transversal |
 | RNF2 | Informar de forma transparente el proceso de moderación | UC9, UC10, UC13 |
 | RNF3 | Modularidad y escalabilidad para incorporar nuevas funcionalidades | — (diseño) |
@@ -150,7 +150,9 @@ requisitos numerados: el marco normativo (MN) y la administración (ADM).
 
 | ID | Escenario | Resultado esperado | Prueba | Resultado |
 | --- | --- | --- | --- | --- |
-| CP-RF7-01 | Consultar el derecho laboral vinculado a un criterio | Muestra el contenido y el artículo de ley del criterio | — | `[PENDIENTE: 3.7, espera R10]` |
+| CP-RF7-01 | Consultar el derecho laboral vinculado a un criterio (`/derechos#JL07`) | Muestra el contenido y el artículo de ley del criterio, dentro de su categoría | f rights | Pasa |
+| CP-RF7-02 | Revisar que cada criterio de la reseña tenga su derecho | Los 23 criterios, en su categoría y en orden, con explicación y fuente (R10) | f rights | Pasa |
+| CP-RF7-03 | Recorrer la página «Conocé tus derechos» | Cada enlace del índice tiene su sección y la página lleva a las demás páginas informativas | f info-pages | Pasa |
 
 ### RNF1 — Anonimato del autor y datos mínimos
 
@@ -253,7 +255,7 @@ V-08 se hizo el mismo día con el frontend local y los datos ficticios del manua
 | RF4 | UC15, UA1, UA10 | CP-RF4-01 a 13 | e2e `moderation`, `moderation-queue`, `reviews`; u `decision-policy`, `evaluate-text`, `keyword-local-rules`, `moderation-queue`; f `moderation-queue`, `reject-form` | Completa. La calidad del clasificador se mide aparte (OE3, tareas 2.4 y 4.2) |
 | RF5 | UC3 | CP-RF5-01 a 05 | e2e `reviews`, `directory`; f `review-filters` | Completa |
 | RF6 | UC4 | CP-RF6-01 a 07 | e2e `insights`; f `panel` | Completa |
-| RF7 | UC5 | CP-RF7-01 | — | `[PENDIENTE: 3.7]` |
+| RF7 | UC5 | CP-RF7-01 a 03 | f `rights`, `info-pages` | Completa. El contenido resume la ley; no lo revisó un abogado |
 | RNF1 | UC6 y transversal | CP-RNF1-01 a 08 | e2e `auth`, `directory`, `reviews`, `moderation`, `moderation-queue`, `reports-requests`, `insights`; u `evaluate-text`; V-06 | Completa |
 | RNF2 | UC9, UC10, UC13 | CP-RNF2-01 a 08 | e2e `reviews`, `auth`, `reviews-schema`, `reports-requests`; f `my-reviews`, `my-account`, `info-pages` | Completa |
 | RNF3 | — | CP-RNF3-01 a 03 | e2e `moderation`, `reviews`, `insights`; u `review-use-cases`, `evaluate-text`, `moderation-queue` | Evidencia indirecta: el reemplazo del clasificador y los puertos simulados. La escalabilidad de carga no se midió |
@@ -261,14 +263,15 @@ V-08 se hizo el mismo día con el frontend local y los datos ficticios del manua
 | MN | UC12, UC14, UA2, UA3, UA11 | CP-MN-01 a 06 | e2e `reports-requests`; u `reports`; f `reports-admin` | Completa |
 | ADM | UA8, UA9 | CP-ADM-01 a 08 | e2e `companies`, `catalogs`, `criteria`; f `companies-admin`, `criteria-admin` | Parcial: el bloqueo de cuentas se prueba (CP-RNF4-04); el cambio de rol (UA9), no |
 
-**Resumen.** Seis de los siete requisitos funcionales (RF1 a RF6) tienen todos sus casos aprobados; RF7 está pendiente.
+**Resumen.** Los siete requisitos funcionales (RF1 a RF7) tienen todos sus casos aprobados.
 Los cuatro no funcionales tienen casos aprobados, con las salvedades de la tabla. Todos los casos de uso del Anexo C
-tienen al menos un caso de prueba, salvo UC5 (pendiente). UA10 (probar la moderación de un texto) se cubre con
+tienen al menos un caso de prueba. UA10 (probar la moderación de un texto) se cubre con
 `moderation.e2e-spec.ts`, que usa ese endpoint.
 
 ## E.7. Limitaciones
 
-- **RF7** no tiene casos porque la funcionalidad no existe todavía (tarea 3.7).
+- **RF7:** el contenido de `/derechos` resume los textos de la ley publicados por la BACN (27/11); no lo revisó un
+  abogado. El enlace «¿Qué dice la ley?» del asistente se verificó al compilar, sin prueba propia.
 - **No hay pruebas de punta a punta en un navegador.** Las del frontend usan la API simulada, y la integración entre
   el frontend y la API se verificó a mano en línea. El manual con capturas (Anexo F, tarea 4.6) recorre los flujos
   principales.
