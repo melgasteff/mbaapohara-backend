@@ -5,7 +5,7 @@ Fuente en Mermaid (`.mmd`, texto versionado) e imágenes exportadas en `svg/` (v
 
 | Anexo | Diagrama | Archivo | Qué muestra |
 | --- | --- | --- | --- |
-| C | Casos de uso: público | `casos-de-uso-publico` | Visitante, trabajador registrado, persona de una empresa y servicio de moderación, con el requisito de cada caso (RF1 a RF7, RNF). Borde punteado: pendiente (3.6 y 3.7) |
+| C | Casos de uso: público | `casos-de-uso-publico` | Visitante, trabajador registrado, persona de una empresa y servicio de moderación, con el requisito de cada caso (RF1 a RF7, RNF). Sin casos pendientes desde el 28/11 |
 | C | Casos de uso: administración | `casos-de-uso-administracion` | El administrador, que también modera (D5). «solo API»: sin pantalla todavía |
 | D | Entidad-relación | `er` | Las 18 tablas que dejan las migraciones, con claves, relaciones, restricciones `UNIQUE` y `CHECK` |
 | D | Módulos | `modulos` | Los 9 módulos y sus dependencias; módulos completos y livianos (`docs/arquitectura.md`) |
